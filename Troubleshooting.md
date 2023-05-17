@@ -124,8 +124,8 @@ trying to call code that uses `oops` for error handling from code that uses Vani
 You can fix the error by using the `runOopsInExceptT` function like this:
 
 ```
-example4 :: ExceptT Int IO ()
-example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+example3 :: ExceptT Int IO ()
+example3 = OO.runOopsInExceptT $ OO.throw @Int 0
 ```
 
 To understand what's happening here you can replace the throwing expression with a type hole `_u`:
