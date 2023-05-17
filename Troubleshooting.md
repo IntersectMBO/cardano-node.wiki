@@ -32,7 +32,7 @@ src/Examples.hs:334:38: error:
       In an equation for ‘_example’:
           _example = OO.runOopsInExceptT @Int _u
     • Relevant bindings include
-        _example :: ExceptT Int IO Int (bound at src/Examples.hs:2:1)
+        _example :: ExceptT Int IO Int (bound at Examples.hs:2:1)
     |
 334 | _example = OO.runOopsInExceptT @Int _u
     |                                      ^^
