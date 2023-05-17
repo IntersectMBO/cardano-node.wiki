@@ -230,3 +230,28 @@ example4 = OO.runOopsInExceptT $ do
     & OO.catch @Int (OO.throw . Error1)
     & OO.catch @Bool (OO.throw . Error2)
 ```
+
+## Example 5
+
+```
+foo :: ExceptT Error IO ()
+foo = pure ()
+
+example5 :: ()
+  => e `CouldBe` Int
+  => ExceptT (Variant e) IO ()
+example5 = foo
+-----
+src/Examples.hs:7:12: error:
+    • Couldn't match type ‘Error’ with ‘OO.VariantF Identity e’
+      Expected type: ExceptT (Variant e) IO ()
+        Actual type: ExceptT Error IO ()
+    • In the expression: foo
+      In an equation for ‘_example’: _example = foo
+    • Relevant bindings include
+        example5 :: ExceptT (Variant e) IO ()
+          (bound at src/Examples.hs:7:1)
+    |
+341 | _example = foo
+    |            ^^^
+```
