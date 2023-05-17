@@ -79,34 +79,8 @@ This means that the context of the expression `(OO.throw True)` does not have `B
 the variant's type list `e`.  The type list `e` is parametric, so the way to specify
 the type list `e` contains a type is to use the `CouldBe` constraint.  
 
-You can find out what types are in the type list by placing a type hole (for example `_u`)
-in the expression's place.  Doing so yields the following:
-
-```
-src/Examples.hs:337:12: error:
-    • Found hole: _u :: ExceptT (Variant e) m ()
-      Where: ‘e’, ‘m’ are rigid type variables bound by
-               the type signature for:
-                 _example :: forall (m :: * -> *) (e :: [*]).
-                             (Monad m, CouldBe e Text) =>
-                             ExceptT (Variant e) m ()
-               at src/Examples.hs:(333,1)-(336,29)
-      Or perhaps ‘_u’ is mis-spelled, or not in scope
-    • In the expression: _u
-      In an equation for ‘_example’: _example = _u
-    • Relevant bindings include
-        _example :: ExceptT (Variant e) m ()
-          (bound at src/Examples.hs:337:1)
-      Constraints include
-        Monad m (from src/Examples.hs:(333,1)-(336,29))
-        CouldBe e Text (from src/Examples.hs:(333,1)-(336,29))
-      Valid hole fits include
-        _example :: ExceptT (Variant e) m ()
-          (bound at src/Examples.hs:337:1)
-    |
-337 | example2 = _u
-    |            ^^
-```
+The error already tells you what types are known to be in the `e` type list via the
+constraints that have been reported for `example2`.
 
 The constraints list shows `CouldBe e Text`, so we know the typelist `e` contains `Text` but
 there is no `CouldBe e Int`.
