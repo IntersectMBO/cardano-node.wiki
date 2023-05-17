@@ -149,3 +149,44 @@ src/Examples.hs:2:32: error:
 
 The type of `_u` is required to be `ExceptT (Variant '[Int]) IO ()`. Notice that the `Variant` has the type list `'[Int]`.  Expressions in located where the type hole is currently are allowed to throw `Int` and nothing else.
 
+## Example 4
+
+```
+data Error = Error1 Int | Error2 String
+
+example4 :: ExceptT Error IO ()
+example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+-----
+src/Examples.hs:2:34: error:
+    • Uh oh! I couldn't find Int inside the variant!
+      If you're pretty sure I'm wrong, perhaps the variant type is ambiguous;
+      could you add some annotations?
+    • In the second argument of ‘($)’, namely ‘OO.throw @Int 0’
+      In the expression: OO.runOopsInExceptT $ OO.throw @Int 0
+      In an equation for ‘example4’:
+          example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+    |
+336 | example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+    |                                  ^^^^^^^^^^^^^^^
+```
+
+This error can happen when interfacing between calling `oops` code from non-`oops` code.  Here we are
+correctly using `runOopsInExceptT`, however, the expression inside `runOopsInExceptT` may only throw
+`Error`.  This is inferred from the context of the call to `runOopsInExcept`, which has the type
+`ExceptT Error IO ()`.
+
+Let's put in a type hole to find out:
+
+```
+src/Examples.hs:2:32: error:
+    • Found hole: _u :: ExceptT (Variant '[Error]) IO ()
+      Or perhaps ‘_u’ is mis-spelled, or not in scope
+    • In the first argument of ‘OO.runOopsInExceptT’, namely ‘_u’
+      In the expression: OO.runOopsInExceptT _u
+      In an equation for ‘example4’: _example = OO.runOopsInExceptT _u
+    • Relevant bindings include
+        example4 :: ExceptT Error IO () (bound at src/Examples.hs:2:1)
+    |
+336 | example4 = OO.runOopsInExceptT _u
+    |                                ^^
+```
