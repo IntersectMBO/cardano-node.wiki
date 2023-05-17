@@ -210,7 +210,7 @@ src/Examples.hs:11:32: error:
     |                                ^^
 ```
 
-This means we can only throw `Error` at that location and `foo` throws both `Int` and `Bool`.
+This means we can only throw `Error` at that location but `foo` throws both `Int` and `Bool`.
 
 That's okay.  We can catch the `Int` and the `Bool` and wrap it in `Error` like this:
 
