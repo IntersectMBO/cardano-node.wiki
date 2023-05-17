@@ -147,4 +147,5 @@ src/Examples.hs:2:32: error:
     |                                ^^
 ```
 
-The type of `_u` is required to be `ExceptT (Variant '[Int]) IO ()`. Notice that the `Variant` has the type list ''[Int]'.
+The type of `_u` is required to be `ExceptT (Variant '[Int]) IO ()`. Notice that the `Variant` has the type list `'[Int]`.  Expressions in located where the type hole is currently are allowed to throw `Int` and nothing else.
+
