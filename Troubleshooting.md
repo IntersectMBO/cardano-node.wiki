@@ -95,3 +95,56 @@ You can fix this error by:
   of the function
 * handle the `Int` error so that it doesn't propagate out of the function
 * modify the expression to not throw `Int`
+
+## Example 3
+
+```
+example3 :: ExceptT Int IO ()
+example3 = OO.throw @Int 0
+-----
+src/Examples.hs:1:12: error:
+    • Couldn't match type ‘Int’ with ‘OO.VariantF Identity e0’
+        arising from a functional dependency between:
+          constraint ‘MonadError (Variant e0) (ExceptT Int IO)’
+            arising from a use of ‘OO.throw’
+          instance ‘MonadError e (ExceptT e m)’ at <no location info>
+    • In the expression: OO.throw @Int 0
+      In an equation for ‘_example’: _example = OO.throw @Int 0
+    |
+334 | example3 = OO.throw @Int 0
+    |            ^^^^^^^^^^^^^^^
+```
+
+Oops uses `ExceptT (Variant e)` to propagate errors.  The type expression `VariantF Identity e0`
+is equivalent to `Variant e0`.
+
+This error is saying that `Variant e` and `Int` are not the same type.  You get this error when
+trying to call code that uses `oops` for error handling from code that uses Vanilla `ExceptT`.
+
+You can fix the error by using the `runOopsInExceptT` function like this:
+
+```
+example4 :: ExceptT Int IO ()
+example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+```
+
+To understand what's happening here you can replace the throwing expression with a type hole `_u`:
+
+```
+example4 :: ExceptT Int IO ()
+example4 = OO.runOopsInExceptT _u
+-----
+src/Examples.hs:2:32: error:
+    • Found hole: _u :: ExceptT (Variant '[Int]) IO ()
+      Or perhaps ‘_u’ is mis-spelled, or not in scope
+    • In the first argument of ‘OO.runOopsInExceptT’, namely ‘_u’
+      In the expression: OO.runOopsInExceptT _u
+      In an equation for ‘_example’: _example = OO.runOopsInExceptT _u
+    • Relevant bindings include
+        _example :: ExceptT Int IO () (bound at src/Examples.hs:334:1)
+    |
+334 | _example = OO.runOopsInExceptT _u
+    |                                ^^
+```
+
+The type of `_u` is required to be `ExceptT (Variant '[Int]) IO ()`. Notice that the `Variant` has the type list ''[Int]'.
