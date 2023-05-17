@@ -281,3 +281,4 @@ The role of each function is as follows:
 * `onLeft`: Extracts the `Int` from `Either Int ()` leaving only `()`.  `onLeft` takes a function which specifies what to do with the `Int`. 
 * `throw`: Throws the `Int` as an error.  Given that we are already in the correct monadic context that ``e `CouldBe` Int => ExceptT (Variant e) IO ()``, the `throw` and therefore the entire `example5` function compiles.
 
+As a general rule, to call non-`oops` code `f` from `oops` code `g`, you will need to take `f` and transform it such that all the errors are represented in the return type of the based monad that both `f` and `g` share then you `lift` to get the expression to be in the same monad as `g`, then you inspect the value for the errors embedded within and throw them.
