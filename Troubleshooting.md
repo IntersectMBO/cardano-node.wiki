@@ -234,7 +234,7 @@ example4 = OO.runOopsInExceptT $ do
 ## Example 5
 
 ```
-foo :: ExceptT Error IO ()
+foo :: ExceptT Int IO ()
 foo = pure ()
 
 example5 :: ()
@@ -245,13 +245,39 @@ example5 = foo
 src/Examples.hs:7:12: error:
     • Couldn't match type ‘Error’ with ‘OO.VariantF Identity e’
       Expected type: ExceptT (Variant e) IO ()
-        Actual type: ExceptT Error IO ()
+        Actual type: ExceptT Int IO ()
     • In the expression: foo
       In an equation for ‘_example’: _example = foo
     • Relevant bindings include
         example5 :: ExceptT (Variant e) IO ()
           (bound at src/Examples.hs:7:1)
     |
-341 | _example = foo
+341 | example5 = foo
     |            ^^^
 ```
+
+This is error is saying that `Error` and `Variant e` aren't the same type.  This error can occur
+when call non-`oops` code from within `oops` code.
+
+This can be solved by wrapping the call to `foo` in functions that convert the type `ExceptT Int IO ()`
+to ``e `CouldBe` Int => ExceptT (Variant e) IO ()`` like this:
+
+```
+foo :: ExceptT Int IO ()
+foo = pure ()
+
+example5 :: ()
+  => e `CouldBe` Int
+  => ExceptT (Variant e) IO ()
+example5 =
+  lift (runExceptT foo)
+    & OO.onLeft OO.throw
+```
+
+The role of each function is as follows:
+
+* `runExceptT`: Converts `ExceptT Int IO ()` to `IO (Either Int ())`
+* `lift`: Converts `IO (Either Int ())` to ``e `CouldBe` Int => ExceptT (Variant e) IO (Either Int ())``.  Notice we are now in the same monadic context as `example5`.  Now we just need to handle the `Either Int` in the return type of the monad.
+* `onLeft`: Extracts the `Int` from `Either Int ()` leaving only `()`.  `onLeft` takes a function which specifies what to do with the `Int`. 
+* `throw`: Throws the `Int` as an error.  Given that we are already in the correct monadic context that ``e `CouldBe` Int => ExceptT (Variant e) IO ()``, the `throw` and therefore the entire `example5` function compiles.
+
