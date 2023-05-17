@@ -131,8 +131,8 @@ example4 = OO.runOopsInExceptT $ OO.throw @Int 0
 To understand what's happening here you can replace the throwing expression with a type hole `_u`:
 
 ```
-example4 :: ExceptT Int IO ()
-example4 = OO.runOopsInExceptT _u
+example3 :: ExceptT Int IO ()
+example3 = OO.runOopsInExceptT _u
 -----
 src/Examples.hs:2:32: error:
     • Found hole: _u :: ExceptT (Variant '[Int]) IO ()
@@ -141,9 +141,9 @@ src/Examples.hs:2:32: error:
       In the expression: OO.runOopsInExceptT _u
       In an equation for ‘_example’: _example = OO.runOopsInExceptT _u
     • Relevant bindings include
-        _example :: ExceptT Int IO () (bound at src/Examples.hs:334:1)
+        example3 :: ExceptT Int IO () (bound at src/Examples.hs:334:1)
     |
-334 | _example = OO.runOopsInExceptT _u
+334 | example3 = OO.runOopsInExceptT _u
     |                                ^^
 ```
 
