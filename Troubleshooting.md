@@ -152,10 +152,17 @@ The type of `_u` is required to be `ExceptT (Variant '[Int]) IO ()`. Notice that
 ## Example 4
 
 ```
-data Error = Error1 Int | Error2 String
+data Error = Error1 Int | Error2 Bool
+
+foo :: ()
+  => e `CouldBe` Int
+  => e `CouldBe` Bool
+  => MonadError (Variant e) m
+  => m ()
+foo = OO.throw @Int 0
 
 example4 :: ExceptT Error IO ()
-example4 = OO.runOopsInExceptT $ OO.throw @Int 0
+example4 = OO.runOopsInExceptT foo
 -----
 src/Examples.hs:2:34: error:
     • Uh oh! I couldn't find Int inside the variant!
@@ -178,15 +185,48 @@ correctly using `runOopsInExceptT`, however, the expression inside `runOopsInExc
 Let's put in a type hole to find out:
 
 ```
-src/Examples.hs:2:32: error:
+data Error = Error1 Int | Error2 Bool
+
+foo :: ()
+  => e `CouldBe` Int
+  => e `CouldBe` Bool
+  => MonadError (Variant e) m
+  => m ()
+foo = OO.throw @Int 0
+
+example4 :: ExceptT Error IO ()
+example4 = OO.runOopsInExceptT _u
+
+src/Examples.hs:11:32: error:
     • Found hole: _u :: ExceptT (Variant '[Error]) IO ()
       Or perhaps ‘_u’ is mis-spelled, or not in scope
     • In the first argument of ‘OO.runOopsInExceptT’, namely ‘_u’
       In the expression: OO.runOopsInExceptT _u
       In an equation for ‘example4’: _example = OO.runOopsInExceptT _u
     • Relevant bindings include
-        example4 :: ExceptT Error IO () (bound at src/Examples.hs:2:1)
+        example4 :: ExceptT Error IO () (bound at src/Examples.hs:11:1)
     |
 336 | example4 = OO.runOopsInExceptT _u
     |                                ^^
+```
+
+This means we can only throw `Error` at that location and `foo` throws both `Int` and `Bool`.
+
+That's okay.  We can catch the `Int` and the `Bool` and wrap it in `Error` like this:
+
+```
+data Error = Error1 Int | Error2 Bool
+
+foo :: ()
+  => e `CouldBe` Int
+  => e `CouldBe` Bool
+  => MonadError (Variant e) m
+  => m ()
+foo = OO.throw @Int 0
+
+example4 :: ExceptT Error IO ()
+example4 = OO.runOopsInExceptT $ do
+  foo
+    & OO.catch @Int (OO.throw . Error1)
+    & OO.catch @Bool (OO.throw . Error2)
 ```
